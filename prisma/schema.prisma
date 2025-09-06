@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["referentialIntegrity"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+model Categories {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(100)
+  description String?
+  createdAt   DateTime? @db.Timestamptz
+  products    Products[]
+
+  @@map("categories")
+}
+
+model Products {
+  id             Int         @id @default(autoincrement())
+  name           String      @db.VarChar(255)
+  description    String?
+  price          Decimal     @db.Decimal(10, 2)
+  discount_price Decimal?    @db.Decimal(10, 2)
+  stock          Int?
+  category_id    Int?
+  brand          String?     @db.VarChar(100)
+  image_url      String?
+  is_available   Boolean?
+  rating         Decimal?    @db.Decimal(2, 1)
+  num_reviews    Int?
+  createdAt      DateTime?   @db.Timestamptz
+  updatedAt      DateTime?   @db.Timestamptz
+  category       Categories? @relation(fields: [category_id], references: [id])
+
+  @@index([category_id])
+  @@map("products")
+}
+
+model Users {
+  id             Int       @id @default(autoincrement())
+  name           String    @db.VarChar(150)
+  email          String    @db.VarChar(150)
+  password       String    @db.VarChar(255)
+  phone          String    @db.VarChar(20)
+  address        String?
+  gender         String?   @db.VarChar(20)
+  terms_accepted Boolean?
+  role           String?   @db.VarChar(20)
+  createdAt      DateTime? @db.Timestamptz
+  updatedAt      DateTime? @db.Timestamptz
+
+  @@map("users")
+}
